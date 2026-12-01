@@ -1,58 +1,17 @@
-diff --git a/src/server/coa/AscensionMountSpeed.h b/src/server/coa/AscensionMountSpeed.h
---- a/src/server/coa/AscensionMountSpeed.h
-+++ b/src/server/coa/AscensionMountSpeed.h
-@@ -5,6 +5,7 @@ class SpellInfo;
- 
- namespace AscensionMountSpeed
- {
-+bool IsNoFlyArea(Player* player);
- bool CanFly(Player* player, SpellInfo const* mount);
- }
-
-diff --git a/src/server/game/Spells/SpellInfo.cpp b/src/server/game/Spells/SpellInfo.cpp
---- a/src/server/game/Spells/SpellInfo.cpp
-+++ b/src/server/game/Spells/SpellInfo.cpp
-@@ -18,6 +18,7 @@
- #include "SpellInfo.h"
- #include "Chat.h"
- #include "ConditionMgr.h"
-+#include "Config.h"
- #include "Corpse.h"
- #include "DBCStores.h"
- #include "LootMgr.h"
-@@ -1776,9 +1777,17 @@
-             areaEntry = sAreaTableStore.LookupEntry(zone_id);
-         }
- 
--        if (!areaEntry || !areaEntry->IsFlyable() || (strict && (areaEntry->flags & AREA_FLAG_NO_FLY_ZONE) != 0) || !player->canFlyInZone(map_id, zone_id, this))
-+        if (!areaEntry || (strict && (areaEntry->flags & AREA_FLAG_NO_FLY_ZONE) != 0) || !player->canFlyInZone(map_id, zone_id, this))
-+        {
-+            return SPELL_FAILED_INCORRECT_AREA;
-+        }
-+
-+        // The old world is not flagged as a flying area. mod-azeroth-flying opens it.
-+        if (!areaEntry->IsFlyable() &&
-+            !((map_id == MAP_EASTERN_KINGDOMS || map_id == MAP_KALIMDOR) &&
-+              sConfigMgr->GetOption<bool>("AzerothFlying.Enable", false)))
-         {
-             return SPELL_FAILED_INCORRECT_AREA;
-         }
-     }
- 
 diff --git a/src/server/coa/AscensionMountSpeed.cpp b/src/server/coa/AscensionMountSpeed.cpp
-index e8087b0..10502a1 100644
+index d9ff4ee..d249bcb 100644
 --- a/src/server/coa/AscensionMountSpeed.cpp
 +++ b/src/server/coa/AscensionMountSpeed.cpp
-@@ -15,6 +15,8 @@
- #include "SpellInfo.h"
+@@ -17,6 +17,8 @@
  #include "SpellMgr.h"
+ #include <algorithm>
  #include <atomic>
 +#include <cstdlib>
 +#include <string>
  #include <vector>
  
  namespace
-@@ -149,13 +151,42 @@ public:
+@@ -190,13 +192,42 @@ public:
  
  namespace AscensionMountSpeed
  {
@@ -96,3 +55,44 @@ index e8087b0..10502a1 100644
          return false;
  
      AreaTableEntry const* area = sAreaTableStore.LookupEntry(player->GetAreaId());
+diff --git a/src/server/coa/AscensionMountSpeed.h b/src/server/coa/AscensionMountSpeed.h
+index 54a61fe..5924663 100644
+--- a/src/server/coa/AscensionMountSpeed.h
++++ b/src/server/coa/AscensionMountSpeed.h
+@@ -7,6 +7,7 @@ class SpellInfo;
+ 
+ namespace AscensionMountSpeed
+ {
++bool IsNoFlyArea(Player* player);
+ bool CanFly(Player* player, SpellInfo const* mount);
+ }
+ 
+diff --git a/src/server/game/Spells/SpellInfo.cpp b/src/server/game/Spells/SpellInfo.cpp
+index 38708ce..00fb323 100644
+--- a/src/server/game/Spells/SpellInfo.cpp
++++ b/src/server/game/Spells/SpellInfo.cpp
+@@ -19,6 +19,7 @@
+ #include "AscensionBattlegroundCombat.h"
+ #include "Chat.h"
+ #include "ConditionMgr.h"
++#include "Config.h"
+ #include "Corpse.h"
+ #include "DBCStores.h"
+ #include "LootMgr.h"
+@@ -1881,7 +1882,15 @@ SpellCastResult SpellInfo::CheckLocation(uint32 map_id, uint32 zone_id, uint32 a
+             areaEntry = sAreaTableStore.LookupEntry(zone_id);
+         }
+ 
+-        if (!areaEntry || !areaEntry->IsFlyable() || (strict && (areaEntry->flags & AREA_FLAG_NO_FLY_ZONE) != 0) || !player->canFlyInZone(map_id, zone_id, this))
++        if (!areaEntry || (strict && (areaEntry->flags & AREA_FLAG_NO_FLY_ZONE) != 0) || !player->canFlyInZone(map_id, zone_id, this))
++        {
++            return SPELL_FAILED_INCORRECT_AREA;
++        }
++
++        // The old world is not flagged as a flying area. mod-azeroth-flying opens it.
++        if (!areaEntry->IsFlyable() &&
++            !((map_id == MAP_EASTERN_KINGDOMS || map_id == MAP_KALIMDOR) &&
++              sConfigMgr->GetOption<bool>("AzerothFlying.Enable", false)))
+         {
+             return SPELL_FAILED_INCORRECT_AREA;
+         }
