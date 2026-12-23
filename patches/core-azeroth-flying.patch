@@ -1,5 +1,5 @@
 diff --git a/src/server/coa/AscensionMountSpeed.cpp b/src/server/coa/AscensionMountSpeed.cpp
-index d9ff4ee..d249bcb 100644
+index d9ff4eee1..d249bcbe4 100644
 --- a/src/server/coa/AscensionMountSpeed.cpp
 +++ b/src/server/coa/AscensionMountSpeed.cpp
 @@ -17,6 +17,8 @@
@@ -56,7 +56,7 @@ index d9ff4ee..d249bcb 100644
  
      AreaTableEntry const* area = sAreaTableStore.LookupEntry(player->GetAreaId());
 diff --git a/src/server/coa/AscensionMountSpeed.h b/src/server/coa/AscensionMountSpeed.h
-index 54a61fe..5924663 100644
+index 54a61fe2a..5924663ef 100644
 --- a/src/server/coa/AscensionMountSpeed.h
 +++ b/src/server/coa/AscensionMountSpeed.h
 @@ -7,6 +7,7 @@ class SpellInfo;
@@ -68,7 +68,7 @@ index 54a61fe..5924663 100644
  }
  
 diff --git a/src/server/game/Spells/SpellInfo.cpp b/src/server/game/Spells/SpellInfo.cpp
-index 38708ce..00fb323 100644
+index bfaf81b72..6cd452bbf 100644
 --- a/src/server/game/Spells/SpellInfo.cpp
 +++ b/src/server/game/Spells/SpellInfo.cpp
 @@ -19,6 +19,7 @@
@@ -77,9 +77,9 @@ index 38708ce..00fb323 100644
  #include "ConditionMgr.h"
 +#include "Config.h"
  #include "Corpse.h"
+ #include "CtfBattlegroundData.h"
  #include "DBCStores.h"
- #include "LootMgr.h"
-@@ -1881,7 +1882,15 @@ SpellCastResult SpellInfo::CheckLocation(uint32 map_id, uint32 zone_id, uint32 a
+@@ -1895,7 +1896,15 @@ SpellCastResult SpellInfo::CheckLocation(uint32 map_id, uint32 zone_id, uint32 a
              areaEntry = sAreaTableStore.LookupEntry(zone_id);
          }
  
